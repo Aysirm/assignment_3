@@ -1,51 +1,66 @@
-﻿var dailyRate = 35; // default daily rate
-var dayCounter = 0; // counter for selected days
+const days = document.querySelectorAll(".day-selector li");
+const fullRateBtn = document.getElementById("full");
+const halfRateBtn = document.getElementById("half");
+const totalText = document.getElementById("calculated-cost");
+const clearBtn = document.getElementById("clear-button");
 
-var dayButtons = document.querySelectorAll('.day-selector li');
-var fullButton = document.getElementById('full');
-var halfButton = document.getElementById('half');
-var clearButton = document.getElementById('clear-button');
-var costOutput = document.getElementById('calculated-cost');
+let selectedDays = 0;
+let rate = 90;
 
-function updateCost() {
-    costOutput.innerHTML = dailyRate * dayCounter;
-}
 
-function handleDayClick(event) {
-    var clickedDay = event.target;
-    if (!clickedDay.classList.contains('clicked')) {
-        clickedDay.classList.add('clicked');
-        dayCounter++;
-        updateCost();
+/********* colour change days of week *********/
+// when the day buttons are clicked, we will apply the "clicked" class to that element, and update any other relevant variables. Then, we can recalculate the total cost.
+// added challenge: don't update the dayCounter if the same day is clicked more than once. hint: .classList.contains() might be helpful here!
+
+
+
+
+
+/********* clear days *********/
+// when the clear-button is clicked, the "clicked" class is removed from all days, any other relevant variables are reset, and the calculated cost is set to 0.
+days.forEach(day => {
+  day.addEventListener("click", () => {
+    if (day.classList.contains("clicked")) {
+      day.classList.remove("clicked");
+      selectedDays--;
+    } else {
+      day.classList.add("clicked");
+      selectedDays++;
     }
-}
-
-function clearDays() {
-    dayButtons.forEach(function (day) {
-        day.classList.remove('clicked');
-    });
-    dayCounter = 0;
-    updateCost();
-}
-
-function selectFullDay() {
-    dailyRate = 35;
-    fullButton.classList.add('clicked');
-    halfButton.classList.remove('clicked');
-    updateCost();
-}
-
-function selectHalfDay() {
-    dailyRate = 20;
-    halfButton.classList.add('clicked');
-    fullButton.classList.remove('clicked');
-    updateCost();
-}
-
-dayButtons.forEach(function (day) {
-    day.addEventListener('click', handleDayClick);
+    updateTotal();
+  });
 });
 
-fullButton.addEventListener('click', selectFullDay);
-halfButton.addEventListener('click', selectHalfDay);
-clearButton.addEventListener('click', clearDays);
+
+
+
+
+/********* change rate *********/
+fullRateBtn.addEventListener("click", () => {
+  rate = 90;
+  fullRateBtn.classList.add("clicked");
+  halfRateBtn.classList.remove("clicked");
+  updateTotal();
+});
+
+halfRateBtn.addEventListener("click", () => {
+  rate = 50;
+  halfRateBtn.classList.add("clicked");
+  fullRateBtn.classList.remove("clicked");
+  updateTotal();
+});
+
+
+
+/********* calculate *********/
+// when a calculation is needed, set the innerHTML of the calculated-cost element to the appropriate value
+clearBtn.addEventListener("click", () => {
+  days.forEach(day => day.classList.remove("clicked"));
+  selectedDays = 0;
+  updateTotal();
+});
+
+function updateTotal() {
+  const total = selectedDays * rate;
+  totalText.textContent = total;
+}
